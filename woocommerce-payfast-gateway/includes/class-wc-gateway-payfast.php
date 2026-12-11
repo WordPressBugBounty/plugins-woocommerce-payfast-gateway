@@ -124,6 +124,20 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 	private $is_filtering_currency = false;
 
 	/**
+	 * Whether the validation request ended without a definitive Payfast response.
+	 *
+	 * @var bool
+	 */
+	private $itn_validation_unavailable = false;
+
+	/**
+	 * HTTP status to send for the current ITN callback.
+	 *
+	 * @var int
+	 */
+	private $itn_response_status = 200;
+
+	/**
 	 * Constructor
 	 */
 	public function __construct() {
@@ -846,11 +860,13 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 	 * @since 1.0.0
 	 */
 	public function check_itn_response() {
+		$this->itn_response_status = 200;
+
 		// phpcs:ignore.WordPress.Security.NonceVerification.Missing
 		$this->handle_itn_request( stripslashes_deep( $_POST ) );
 
-		// Notify Payfast that information has been received.
-		header( 'HTTP/1.0 200 OK' );
+		// Payfast retries the notification when it receives a non-200 response.
+		status_header( $this->itn_response_status );
 		flush();
 	}
 
@@ -911,12 +927,34 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 
 		// Verify data received.
 		if ( ! $payfast_error ) {
+			// An override may reject the data without calling the parent validator.
+			$this->itn_validation_unavailable = false;
+
 			$this->log( 'Verify data received' );
 			$validation_data = $data;
 			unset( $validation_data['signature'] );
+
 			$has_valid_response_data = $this->validate_response_data( $validation_data );
 
 			if ( ! $has_valid_response_data ) {
+				if ( $this->itn_validation_unavailable ) {
+					$this->itn_response_status = 503;
+
+					// Only write to an identifiable pending Payfast order while validation is incomplete.
+					if (
+						$order instanceof WC_Order &&
+						'shop_order' === $order->get_type() &&
+						$this->id === $order->get_payment_method() &&
+						$order->has_status( 'pending' ) &&
+						'' !== $order_key &&
+						$order->key_is_valid( $order_key )
+					) {
+						$order->add_order_note( __( 'The payment notification could not be verified with Payfast.', 'woocommerce-gateway-payfast' ) );
+					}
+
+					return;
+				}
+
 				$payfast_error         = true;
 				$payfast_error_message = PF_ERR_BAD_ACCESS;
 			}
@@ -948,14 +986,24 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 				$subscription = wcs_get_subscription( $order_id );
 				if ( ! empty( $subscription ) && ! empty( $token ) ) {
 					$old_token = $this->_get_subscription_token( $subscription );
-					// Cancel old subscription token of subscription if we have it.
-					if ( ! empty( $old_token ) ) {
-						$this->cancel_subscription_listener( $subscription );
-					}
 
-					// Set new subscription token on subscription.
-					$this->_set_subscription_token( $token, $subscription );
-					$this->log( 'Payfast token updated on Subscription: ' . $order_id );
+					/*
+					 * A replayed ITN (Payfast retry or manual re-send) carries the token
+					 * that is already stored. Cancelling it would leave the subscription
+					 * with a cancelled token, so skip the cancel and the update.
+					 */
+					if ( $old_token === $token ) {
+						$this->log( 'Possible ITN replay detected, Payfast token already stored on Subscription: ' . $order_id );
+					} else {
+						// Cancel old subscription token of subscription if we have it.
+						if ( ! empty( $old_token ) ) {
+							$this->cancel_subscription_listener( $subscription );
+						}
+
+						// Set new subscription token on subscription.
+						$this->_set_subscription_token( $token, $subscription );
+						$this->log( 'Payfast token updated on Subscription: ' . $order_id );
+					}
 				}
 			}
 			return;
@@ -1161,15 +1209,23 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 
 		// Store token for future subscription deductions.
 		if ( count( $subscriptions ) > 0 && isset( $data['token'] ) ) {
-			if ( $this->_has_renewal_flag( reset( $subscriptions ) ) ) {
-				// Renewal flag is set to true, so we need to cancel previous token since we will create a new one.
-				$this->log( 'Cancel previous subscriptions with token ' . $this->_get_subscription_token( reset( $subscriptions ) ) );
+			$token = sanitize_text_field( $data['token'] );
 
-				// Only request API cancel token for the first subscription since all of them are using the same token.
-				$this->cancel_subscription_listener( reset( $subscriptions ) );
+			if ( $this->_has_renewal_flag( reset( $subscriptions ) ) ) {
+				$old_token = $this->_get_subscription_token( reset( $subscriptions ) );
+
+				if ( $old_token === $token ) {
+					// The ITN carries the token that is already stored, so do not cancel it.
+					$this->log( 'ITN token matches the stored Payfast token, skipping cancellation on Subscription: ' . self::get_order_prop( reset( $subscriptions ), 'id' ) );
+				} else {
+					// Renewal flag is set to true, so we need to cancel previous token since we will create a new one.
+					$this->log( 'Cancel previous subscriptions with token ' . $old_token );
+
+					// Only request API cancel token for the first subscription since all of them are using the same token.
+					$this->cancel_subscription_listener( reset( $subscriptions ) );
+				}
 			}
 
-			$token = sanitize_text_field( $data['token'] );
 			foreach ( $subscriptions as $subscription ) {
 				$this->_delete_renewal_flag( $subscription );
 				$this->_set_subscription_token( $token, $subscription );
@@ -1576,8 +1632,8 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 	 */
 	public function api_request( $command, $token, $api_args, $method = 'POST' ) {
 		if ( empty( $token ) ) {
-			$this->log( 'Error posting API request: No token supplied', true );
-			return new WP_Error( '404', esc_html__( 'Can not submit Payfast request with an empty token', 'woocommerce-gateway-payfast' ), $results );
+			$this->log( 'Error posting API request: No token supplied' );
+			return new WP_Error( '404', esc_html__( 'Can not submit Payfast request with an empty token', 'woocommerce-gateway-payfast' ) );
 		}
 
 		$api_endpoint  = "https://api.payfast.co.za/subscriptions/$token/$command";
@@ -1597,7 +1653,7 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 		}
 
 		// Generate signature.
-		$all_api_variables                = array_merge( $api_args['headers'], (array) $api_args['body'] );
+		$all_api_variables                = array_merge( $api_args['headers'], (array) ( $api_args['body'] ?? array() ) );
 		$api_args['headers']['signature'] = md5( $this->_generate_parameter_string( $all_api_variables ) );
 		$api_args['method']               = strtoupper( $method );
 
@@ -1658,6 +1714,13 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 			return;
 		}
 
+		$this->log(
+			sprintf(
+				'Sending cancellation request for Payfast token %s for subscription %d',
+				sanitize_text_field( $token ),
+				$subscription->get_id()
+			)
+		);
 		$this->api_request( 'cancel', $token, array(), 'PUT' );
 	}
 
@@ -2262,6 +2325,7 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 		$this->log( 'Params = ' . print_r( $post_data, true ) );
 
 		if ( ! is_array( $post_data ) ) {
+			$this->itn_validation_unavailable = false;
 			return false;
 		}
 
@@ -2274,25 +2338,19 @@ class WC_Gateway_PayFast extends WC_Payment_Gateway {
 			)
 		);
 
-		if ( is_wp_error( $response ) || empty( $response['body'] ) ) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- used for logging.
-			$this->log( "Response error:\n" . print_r( $response, true ) );
+		$response_code = wp_remote_retrieve_response_code( $response );
+		$response_body = wp_remote_retrieve_body( $response );
+		$response_body = is_string( $response_body ) ? trim( $response_body ) : '';
+
+		$this->itn_validation_unavailable = 200 !== (int) $response_code || ! in_array( $response_body, array( 'VALID', 'INVALID' ), true );
+		if ( $this->itn_validation_unavailable ) {
+			$error = is_wp_error( $response ) ? '[' . $response->get_error_code() . '] ' . $response->get_error_message() : sprintf( 'Unexpected validation response (HTTP %s).', $response_code );
+			$this->log( 'Payfast ITN validation failed: ' . $error );
 			return false;
 		}
 
-		parse_str( $response['body'], $parsed_response );
-
-		$response = $parsed_response;
-
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- used for logging.
-		$this->log( "Response:\n" . print_r( $response, true ) );
-
-		// Interpret Response.
-		if ( is_array( $response ) && in_array( 'VALID', array_keys( $response ), true ) ) {
-			return true;
-		} else {
-			return false;
-		}
+		$this->log( 'Response: ' . $response_body );
+		return 'VALID' === $response_body;
 	}
 
 	/**
