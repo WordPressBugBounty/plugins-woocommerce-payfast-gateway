@@ -2,9 +2,9 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Payfast Gateway 1.7.10\n"
+"Project-Id-Version: WooCommerce Payfast Gateway 1.7.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/target-repo\n"
-"POT-Creation-Date: 2026-12-10 13:15:13+00:00\n"
+"POT-Creation-Date: 2026-12-14 15:07:58+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -210,185 +210,209 @@ msgid ""
 "African Rand (ZAR)."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:677
+#: includes/class-wc-gateway-payfast.php:659
+msgid ""
+"This order is not available for payment. Please go back to checkout to "
+"finalise the order."
+msgstr ""
+
+#: includes/class-wc-gateway-payfast.php:683
 #. translators: 1: blog info name
 msgid "New order from %s"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:757
+#: includes/class-wc-gateway-payfast.php:763
 msgid "Pay via Payfast"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:763
+#: includes/class-wc-gateway-payfast.php:769
 msgid "Cancel order &amp; restore cart"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:792
+#: includes/class-wc-gateway-payfast.php:798
 msgid ""
 "Thank you for your order. We are now redirecting you to Payfast to make "
 "payment."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:853
+#: includes/class-wc-gateway-payfast.php:859
 msgid "Thank you for your order, please click the button below to pay with Payfast."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:952
+#: includes/class-wc-gateway-payfast.php:958
 msgid "The payment notification could not be verified with Payfast."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1187
+#: includes/class-wc-gateway-payfast.php:1207
+#. translators: 1: Payfast payment ID 2: payment amount
+msgid ""
+"Payfast payment %1$s of %2$s was not applied: the order it was charged for "
+"could not be found."
+msgstr ""
+
+#: includes/class-wc-gateway-payfast.php:1219
+#. translators: 1: Payfast payment ID, 2: payment amount
+msgid ""
+"Payfast payment %1$s of %2$s for this subscription was not applied: we "
+"could not link it to a renewal order."
+msgstr ""
+
+#: includes/class-wc-gateway-payfast.php:1266
 msgid "Merchant cancelled subscription on Payfast."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1205
+#: includes/class-wc-gateway-payfast.php:1284
 msgid "ITN payment completed"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1276
-#: includes/class-wc-gateway-payfast.php:1308
+#: includes/class-wc-gateway-payfast.php:1355
+#: includes/class-wc-gateway-payfast.php:1387
 #. translators: 1: payment status
 msgid "Payment %s via ITN."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1529
-#: includes/class-wc-gateway-payfast.php:1565
+#: includes/class-wc-gateway-payfast.php:1608
+#: includes/class-wc-gateway-payfast.php:1644
 msgid "Payfast can only charge subscriptions in South African Rand (ZAR)."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1536
+#: includes/class-wc-gateway-payfast.php:1615
 #. translators: 1: error code 2: error message
 msgid "Payfast Subscription renewal transaction failed (%1$s:%2$s)"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1540
+#: includes/class-wc-gateway-payfast.php:1619
 msgid "Payfast Subscription renewal transaction submitted."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1636
+#: includes/class-wc-gateway-payfast.php:1715
 msgid "Can not submit Payfast request with an empty token"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1835
+#: includes/class-wc-gateway-payfast.php:1914
 msgid "Amount mismatch"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1836
+#: includes/class-wc-gateway-payfast.php:1915
 msgid "Bad access of page"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1837
+#: includes/class-wc-gateway-payfast.php:1916
 msgid "Bad source IP address"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1838
+#: includes/class-wc-gateway-payfast.php:1917
 msgid "Failed to connect to Payfast"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1839
+#: includes/class-wc-gateway-payfast.php:1918
 msgid "Currency mismatch"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1840
+#: includes/class-wc-gateway-payfast.php:1919
 msgid "Security signature mismatch"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1841
+#: includes/class-wc-gateway-payfast.php:1920
 msgid "Merchant ID mismatch"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1842
+#: includes/class-wc-gateway-payfast.php:1921
 msgid "No saved session found for ITN transaction"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1843
+#: includes/class-wc-gateway-payfast.php:1922
 msgid "Order ID not present in URL"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1844
+#: includes/class-wc-gateway-payfast.php:1923
 msgid "Order ID mismatch"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1845
+#: includes/class-wc-gateway-payfast.php:1924
 msgid "This order ID is invalid"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1846
+#: includes/class-wc-gateway-payfast.php:1925
 msgid "Order Number mismatch"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1847
+#: includes/class-wc-gateway-payfast.php:1926
+msgid "This order has not been placed yet"
+msgstr ""
+
+#: includes/class-wc-gateway-payfast.php:1927
 msgid "This order has already been processed"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1848
+#: includes/class-wc-gateway-payfast.php:1928
 msgid "PDT query failed"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1849
+#: includes/class-wc-gateway-payfast.php:1929
 msgid "PDT token not present in URL"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1850
+#: includes/class-wc-gateway-payfast.php:1930
 msgid "Session ID mismatch"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1851
+#: includes/class-wc-gateway-payfast.php:1931
 msgid "Unknown error occurred"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1854
+#: includes/class-wc-gateway-payfast.php:1934
 msgid "Payment was successful"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1855
+#: includes/class-wc-gateway-payfast.php:1935
 msgid "Payment has failed"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:1856
+#: includes/class-wc-gateway-payfast.php:1936
 msgid ""
 "The payment is pending. Please note, you will receive another Instant "
 "Transaction Notification when the payment status changes to \"Completed\", "
 "or \"Failed\""
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2410
+#: includes/class-wc-gateway-payfast.php:2490
 msgid "Your store uses a currency that Payfast doesn't support yet."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2412
+#: includes/class-wc-gateway-payfast.php:2492
 msgid "You forgot to fill your merchant ID."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2414
+#: includes/class-wc-gateway-payfast.php:2494
 msgid "You forgot to fill your merchant key."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2416
+#: includes/class-wc-gateway-payfast.php:2496
 msgid "Payfast requires a passphrase to work."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2418
+#: includes/class-wc-gateway-payfast.php:2498
 msgid "Invalid Payfast credentials. Please verify and enter the correct details."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2447
+#: includes/class-wc-gateway-payfast.php:2527
 msgid "To use Payfast as a payment provider, you need to fix the problems below:"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2480
+#: includes/class-wc-gateway-payfast.php:2560
 msgid "This represents the fee Payfast collects for the transaction."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2481
+#: includes/class-wc-gateway-payfast.php:2561
 msgid "Payfast Fee:"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2510
+#: includes/class-wc-gateway-payfast.php:2590
 msgid "This represents the net total that was credited to your Payfast account."
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:2511
+#: includes/class-wc-gateway-payfast.php:2591
 msgid "Amount Net:"
 msgstr ""
 
@@ -431,7 +455,7 @@ msgstr ""
 msgid "https://woocommerce.com/"
 msgstr ""
 
-#: includes/class-wc-gateway-payfast.php:673
+#: includes/class-wc-gateway-payfast.php:679
 msgctxt "hash before order number"
 msgid "#"
 msgstr ""
